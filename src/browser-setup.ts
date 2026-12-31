@@ -30,7 +30,11 @@ export type BrowserSetupSession = {
 
 export type BrowserSetupIssue =
   | { kind: 'upstream'; status: number; type?: string }
-  | { kind: 'manual_check' | 'invalid_step' | 'generic' }
+//2026/12/31 J.Shimizu mod start
+//  | { kind: 'manual_check' | 'invalid_step' | 'generic' }
+  | { kind: 'manual_check'; checkpointUrl?: string }
+  | { kind: 'invalid_step' | 'generic' }
+//2026/12/31 J.Shimizu mod end
 
 class AuthError extends Error {
   constructor(readonly status: number, readonly problem: Json) {
@@ -160,8 +164,27 @@ async function acceptCredentials(session: BrowserSetupSession, data: Json, sdkTo
     }
 //2026/12/31 J.Shimizu add end
     session.stage = 'error'
-    session.error = { kind: 'manual_check' }
+//2026/12/31 J.Shimizu mod start
+//    session.error = { kind: 'manual_check' }
+    // Meta公式の本人確認URLのみ許可
+    let checkpointUrl: string | undefined
+    if (typeof data.checkpoint_url === 'string') {
+      try {
+        const url = new URL(data.checkpoint_url)
+        if (
+          url.origin === 'https://auth.meta.com' &&
+          !url.username &&
+          !url.password
+        ) {
+          checkpointUrl = url.href
+        }
+      } catch {
+        // 不正なURLは無視
+      }
+    }
+    session.error = { kind: 'manual_check', checkpointUrl }
     return { session }
+//2026/12/31 mod end
   }
   if (data.two_factor_required) {
     const methods = Array.isArray(data.two_factor_methods) ? data.two_factor_methods.flatMap(entry => {

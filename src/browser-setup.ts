@@ -141,6 +141,15 @@ export async function encryptWebPassword(password: string, keyId: number, public
 
 async function acceptCredentials(session: BrowserSetupSession, data: Json, sdkToken: string, request: Request) {
   if (data.checkpoint_required || data.checkpoint_url || data.reactivation_required || data.account_selection_required) {
+//2026/12/31 J.Shimizu add start
+    const reasons = [
+      data.checkpoint_required ? 'checkpoint_required' : '',
+      data.checkpoint_url ? 'checkpoint_url_present' : '',
+      data.reactivation_required ? 'reactivation_required' : '',
+      data.account_selection_required ? 'account_selection_required' : '',
+    ].filter(Boolean)
+    console.warn('MuseKnock manual_check:', reasons.join(','))
+//2026/12/31 J.Shimizu add end
     session.stage = 'error'
     session.error = { kind: 'manual_check' }
     return { session }

@@ -115,6 +115,29 @@ export function setupFailureText(lang: SetupLanguage, reason: keyof typeof failu
 function issueText(issue: BrowserSetupIssue | undefined, t: typeof copy[SetupLanguage]): string {
   if (!issue) return ''
   if (issue.kind === 'upstream') return `${t.upstreamError} (HTTP ${issue.status}${issue.type ? `, ${escape(issue.type)}` : ''}).`
+//2026/12/31 J.Shimizu add start
+  // Meta公式の本人確認ページへのリンクを表示
+  if (issue.kind === 'manual_check' && issue.checkpointUrl) {
+    try {
+      const url = new URL(issue.checkpointUrl)
+      if (
+        url.origin === 'https://auth.meta.com' &&
+        !url.username &&
+        !url.password
+      ) {
+        return `${t.manualCheck}<br><br>
+          <a href="${escape(url.href)}"
+             target="_blank"
+             rel="noopener noreferrer"
+             style="color:#80bfff;font-weight:bold;">
+            Metaで本人確認
+          </a>`
+      }
+    } catch {
+      // 不正なURLは無視
+    }
+  }
+//2026/12/31 add end
   return issue.kind === 'manual_check' ? t.manualCheck : issue.kind === 'invalid_step' ? t.invalidStep : t.genericError
 }
 

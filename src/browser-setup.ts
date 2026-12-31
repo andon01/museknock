@@ -149,6 +149,15 @@ async function acceptCredentials(session: BrowserSetupSession, data: Json, sdkTo
       data.account_selection_required ? 'account_selection_required' : '',
     ].filter(Boolean)
     console.warn('MuseKnock manual_check:', reasons.join(','))
+    // 本人確認URLの接続先だけを確認
+    if (typeof data.checkpoint_url === 'string') {
+      try {
+        const url = new URL(data.checkpoint_url)
+        console.warn('Checkpoint host:', url.hostname)
+      } catch {
+        console.warn('Checkpoint URL format unknown')
+      }
+    }
 //2026/12/31 J.Shimizu add end
     session.stage = 'error'
     session.error = { kind: 'manual_check' }
